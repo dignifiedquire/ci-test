@@ -78,3 +78,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: echo "${{ needs.called-with-inputs.outputs.result }}"
+
+  failure-before-the-steps:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Never starts
+        run: echo "never"
+      - name: Fails in its first script
+        uses: dignifiedquire/ci-test/.github/actions/log-pre@main
+        env:
+          WITH_PRE: "yes"
+        with:
+          fail: "true"

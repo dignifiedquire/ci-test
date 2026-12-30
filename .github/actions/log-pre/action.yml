@@ -1,0 +1,12 @@
+name: Log Pre
+description: Runs its first script only on request, and can fail in it.
+inputs:
+  fail:
+    description: Whether the first script fails
+    default: "false"
+runs:
+  using: node24
+  pre: pre.js
+  pre-if: env.WITH_PRE == 'yes'
+  main: main.js
+  post: post.js

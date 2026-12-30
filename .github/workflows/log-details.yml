@@ -201,6 +201,15 @@ jobs:
         with:
           who: outer
       - uses: ./.github/actions/log-composite
+      - name: Action of a repository
+        uses: dignifiedquire/ci-test/.github/actions/log-js@main
+        with:
+          who: mona
+      - uses: dignifiedquire/ci-test/.github/actions/log-pre@main
+        env:
+          WITH_PRE: "yes"
+      - name: Without the first script
+        uses: dignifiedquire/ci-test/.github/actions/log-pre@main
 
       # Results
       - name: Outputs
