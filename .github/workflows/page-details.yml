@@ -17,6 +17,7 @@ on:
         type: choice
         options: [small, medium, large]
         required: true
+        default: medium
       confirm:
         description: Yes or no
         type: boolean
