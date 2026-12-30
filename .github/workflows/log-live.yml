@@ -1,0 +1,30 @@
+name: Log Live
+
+# Runs slowly, to compare the pages while the job runs.
+on:
+  workflow_dispatch:
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Slow lines
+        env:
+          MANGO: "1"
+        run: |
+          echo "::group::Closed group"
+          echo "inside"
+          echo "::endgroup::"
+          echo "::group::Growing group"
+          for i in $(seq 1 30); do echo "in the group $i"; sleep 1; done
+          echo "::endgroup::"
+          for i in $(seq 1 60); do echo "line $i"; sleep 1; done
+      - name: Quiet step
+        run: |
+          echo "one line, then nothing"
+          sleep 45
+      - name: Action
+        uses: ./.github/actions/log-composite
+      - name: Waiting step
+        run: sleep 20

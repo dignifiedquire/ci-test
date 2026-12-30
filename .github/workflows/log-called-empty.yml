@@ -1,0 +1,10 @@
+name: Log Called Empty
+
+on:
+  workflow_call:
+
+jobs:
+  inner:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "without inputs"

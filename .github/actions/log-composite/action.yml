@@ -1,0 +1,23 @@
+name: Log Composite
+description: Runs a script, a JavaScript action and a second composite action.
+inputs:
+  who:
+    description: Name to print
+    default: world
+runs:
+  using: composite
+  steps:
+    - name: Script in the action
+      shell: bash
+      env:
+        INNER: from the action
+      run: |
+        echo "hello ${{ inputs.who }}"
+        echo "::group::Group in the action"
+        echo "inside"
+        echo "::endgroup::"
+    - uses: ./.github/actions/log-js
+      with:
+        who: inner
+    - name: Second level
+      uses: ./.github/actions/log-nested

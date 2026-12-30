@@ -1,0 +1,26 @@
+name: Log Called
+
+on:
+  workflow_call:
+    inputs:
+      text:
+        type: string
+        required: true
+      number:
+        type: number
+        default: 5
+      switch:
+        type: boolean
+        default: true
+    outputs:
+      result:
+        value: ${{ jobs.inner.outputs.result }}
+
+jobs:
+  inner:
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.result.outputs.result }}
+    steps:
+      - id: result
+        run: echo "result=${{ inputs.text }}" >> "$GITHUB_OUTPUT"

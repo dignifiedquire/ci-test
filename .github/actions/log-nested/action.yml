@@ -1,0 +1,10 @@
+name: Log Nested
+description: Runs a script and a JavaScript action inside another action.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: echo "second level"
+    - uses: ./.github/actions/log-js
+      with:
+        who: second level

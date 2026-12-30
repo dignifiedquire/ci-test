@@ -1,0 +1,5 @@
+name: Log Broken
+description: Ends with exit code 4.
+runs:
+  using: node24
+  main: main.js

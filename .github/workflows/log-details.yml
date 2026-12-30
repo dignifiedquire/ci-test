@@ -1,0 +1,243 @@
+name: Log Details
+
+# Each step shows one part of the log, to compare the files and the pages.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/log-details.yml
+      - .github/actions/log-*/**
+      - .github/matcher.json
+
+env:
+  ZEBRA: from the workflow
+  APPLE: from the workflow
+
+jobs:
+  details:
+    name: Details
+    runs-on: ubuntu-latest
+    outputs:
+      second: ${{ steps.outputs.outputs.second }}
+      first: ${{ steps.outputs.outputs.first }}
+      empty: ${{ steps.outputs.outputs.empty }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Head of a step
+      - run: echo "no name"
+      - run: |
+
+          echo "after an empty line"
+          echo two
+
+
+      - name: Script with indents
+        run: |
+          if true; then
+              echo "four spaces"
+          	echo "a tab"
+          fi
+
+          echo "after an empty line inside"
+      - name: Order of the variables
+        env:
+          MANGO: "1"
+          BANANA: "2"
+          EMPTY: ""
+          MULTI: "first\nsecond"
+        run: echo "$MANGO"
+      - name: Shell sh
+        shell: sh
+        run: echo "from sh"
+      - name: Shell python
+        shell: python
+        run: print("from python")
+      - name: Folder
+        working-directory: .github
+        run: basename "$PWD"
+      - name: Expression in the script
+        run: echo "${{ github.event_name }}"
+      - name: ${{ format('Name from {0}', 'an expression') }}
+        run: echo "name"
+
+      # Colors and characters
+      - name: Basic colors
+        run: |
+          for c in 30 31 32 33 34 35 36 37 90 91 92 93 94 95 96 97; do printf '\033[%smcolor %s\033[0m\n' "$c" "$c"; done
+          for c in 40 41 42 43 44 45 46 47 100 101 102 103 104 105 106 107; do printf '\033[%smground %s\033[0m\n' "$c" "$c"; done
+      - name: Other colors
+        run: |
+          printf '\033[38;5;208m256 colors\033[0m \033[48;5;22m256 ground\033[0m\n'
+          printf '\033[38;2;1;200;100mtrue color\033[0m \033[48;2;80;0;80mtrue ground\033[0m\n'
+          printf '\033[1;31mbold red\033[22m only red\033[39m normal\033[0m\n'
+          printf '\033[1mbold\033[0m \033[2mdim\033[22m \033[3mitalic\033[23m \033[4munderline\033[24m \033[9mstrike\033[29m \033[7mreverse\033[27m\n'
+          printf '\033[31mopen color\n'
+          echo "next line"
+          printf '\033[0Kafter an erase code\033[1A\n'
+      - name: Characters
+        run: |
+          printf 'tab\there\n'
+          echo "  two spaces at the start, two   three spaces inside"
+          echo '<b>tags</b> &amp; "quotes"'
+          echo "ä ß 日本語 🦀 👩‍💻 العربية"
+          printf 'line feed with return\r\n'
+          printf 'part 1\rpart 2\rpart 3\n'
+          printf 'bell \a and null \0 end\n'
+          echo ""
+          echo "after an empty line"
+          printf 'no line feed at the end'
+      - name: Links
+        run: |
+          echo "https://example.com/a?b=c&d=e#f"
+          echo "see https://example.com/path, or (https://example.com/other)."
+          echo "http://localhost:8080/x and http://127.0.0.1/y"
+          echo "www.example.com and ftp://example.com and file:///etc/hosts"
+      - name: Long lines
+        run: |
+          printf 'w%.0s' {1..600}; echo
+          printf 'word %.0s' {1..300}; echo
+          printf 'x%.0s' {1..20000}; echo
+
+      # Groups
+      - name: Groups
+        run: |
+          echo "::group::Outer"
+          echo "in outer"
+          echo "::group::Inner"
+          echo "in inner"
+          echo "::endgroup::"
+          echo "after inner"
+          echo "::endgroup::"
+          echo "::endgroup::"
+          echo "outside"
+          echo "::group::"
+          echo "in a group without a title"
+          echo "::endgroup::"
+          echo "::group::Empty group"
+          echo "::endgroup::"
+          printf '::group::\033[32mgreen title\033[0m\n'
+          echo "inside"
+          echo "::endgroup::"
+          echo "##[group]Group in brackets"
+          echo "inside"
+          echo "##[endgroup]"
+          echo "::group::Open to the end"
+          echo "last"
+      - name: Step after an open group
+        run: echo "not in the group"
+
+      # Kinds of lines
+      - name: Annotations
+        run: |
+          echo "::notice file=README.md,line=1,title=Title::a notice"
+          echo "::warning::a warning"
+          echo "::warning title=Only a title::with a title"
+          echo "::error::first%0Asecond"
+          echo "##[error]error in brackets"
+          echo "##[warning]warning in brackets"
+          echo "##[notice]notice in brackets"
+          printf '::error::\033[1mbold\033[0m error\n'
+          echo "::group::Group with an error"
+          echo "::error::inside a group"
+          echo "::endgroup::"
+      - name: Marks
+        run: |
+          echo "[command]/usr/bin/git version"
+          echo "##[command]/usr/bin/git status"
+          echo "##[section]a section"
+          echo "##[debug]debug in brackets"
+          echo "##[unknown]unknown mark"
+          echo "[error]without signs"
+          echo "::debug::first%0Asecond"
+          echo "::unknown::unknown command"
+      - name: Long messages
+        run: |
+          echo "::error::$(printf 'e%.0s' {1..5000})"
+          echo "::warning::$(printf 'ä%.0s' {1..5000})"
+      - name: Matcher
+        run: |
+          echo "::add-matcher::.github/matcher.json"
+          echo "README.md:1:2: error: found by the matcher"
+          echo "README.md:1:2: warning: found by the matcher"
+          echo "::remove-matcher owner=log-details::"
+          echo "README.md:1:2: error: after the removal"
+      - name: Stopped commands
+        run: |
+          echo "::stop-commands::a1b2c3d4"
+          echo "::warning::not a command"
+          echo "::a1b2c3d4::"
+          echo "::warning::a command again"
+      - name: Old commands
+        run: |
+          echo "::set-output name=old::value"
+          echo "::save-state name=old::value"
+      - name: Masks
+        run: |
+          echo "::add-mask::hidden-value"
+          echo "a hidden-value here"
+          echo "token: ${{ github.token }}"
+          printf 'ghp_%s\n' "$(printf 'a%.0s' {1..36})"
+          printf 'http://user:%s@example.com\n' "pass"
+      - name: Error stream
+        run: |
+          echo "first"
+          echo "from the error stream" >&2
+          echo "third"
+
+      # Actions
+      - name: JavaScript action
+        uses: ./.github/actions/log-js
+        env:
+          MANGO: "1"
+          BANANA: "2"
+        with:
+          who: octocat
+          unknown: value
+      - uses: ./.github/actions/log-js
+      - name: Composite action
+        uses: ./.github/actions/log-composite
+        with:
+          who: outer
+      - uses: ./.github/actions/log-composite
+
+      # Results
+      - name: Outputs
+        id: outputs
+        run: |
+          echo "first=1" >> "$GITHUB_OUTPUT"
+          echo "second=2" >> "$GITHUB_OUTPUT"
+          echo "empty=" >> "$GITHUB_OUTPUT"
+          echo "### Summary" >> "$GITHUB_STEP_SUMMARY"
+      - name: Failing script
+        continue-on-error: true
+        run: |
+          echo "before"
+          exit 3
+      - name: Failing action
+        continue-on-error: true
+        uses: ./.github/actions/log-broken
+      - name: Missing folder
+        continue-on-error: true
+        working-directory: missing
+        run: echo "never"
+      - name: Killed shell
+        continue-on-error: true
+        run: kill -9 $$
+      - name: Error in an expression
+        continue-on-error: true
+        run: echo "${{ fromJSON('') }}"
+      - name: Time limit
+        continue-on-error: true
+        timeout-minutes: 1
+        run: sleep 90
+      - name: Skipped
+        if: false
+        run: echo "never"
+      - name: Without output
+        run: "true"
+
+      # More lines than a page shows at once
+      - name: Many lines
+        run: for i in $(seq 1 6000); do echo "line $i of 6000"; done

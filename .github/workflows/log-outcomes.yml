@@ -1,0 +1,80 @@
+name: Log Outcomes
+
+# Each job ends in another way, to compare the files and the pages.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/log-outcomes.yml
+      - .github/workflows/log-called*.yml
+
+jobs:
+  failure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Before
+        run: echo "before"
+      - name: Failing
+        run: |
+          echo "::group::Group before the error"
+          echo "inside"
+          echo "::endgroup::"
+          echo "last line"
+          exit 7
+      - name: Skipped after the failure
+        run: echo "never"
+      - name: Always
+        if: always()
+        run: echo "always"
+
+  time-limit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Too long
+        run: |
+          echo "started"
+          sleep 120
+      - name: Cleanup
+        if: always()
+        run: echo "cleanup"
+
+  skipped:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "never"
+
+  matrix:
+    strategy:
+      matrix:
+        letter: [a, b]
+        number: [1, 2]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ matrix.letter }}${{ matrix.number }}"
+
+  environment:
+    runs-on: ubuntu-latest
+    env:
+      JOB_VARIABLE: from the job
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - run: echo "$JOB_VARIABLE"
+
+  called-with-inputs:
+    uses: ./.github/workflows/log-called.yml
+    with:
+      text: from the caller
+
+  called-without-inputs:
+    uses: ./.github/workflows/log-called-empty.yml
+
+  needs-outputs:
+    needs: called-with-inputs
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ needs.called-with-inputs.outputs.result }}"
