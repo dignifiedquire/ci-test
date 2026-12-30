@@ -20,14 +20,14 @@ jobs:
           echo "inside"
           echo "::endgroup::"
           echo "::group::Growing group"
-          for i in $(seq 1 30); do echo "in the group $i"; sleep 1; done
+          for i in $(seq 1 15); do echo "in the group $i"; sleep 1; done
           echo "::endgroup::"
-          for i in $(seq 1 60); do echo "line $i"; sleep 1; done
+          for i in $(seq 1 15); do echo "line $i"; sleep 1; done
       - name: Quiet step
         run: |
           echo "one line, then nothing"
-          sleep 45
+          sleep 12
       - name: Action
         uses: ./.github/actions/log-composite
       - name: Waiting step
-        run: sleep 20
+        run: sleep 12
