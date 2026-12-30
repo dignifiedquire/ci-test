@@ -1,0 +1,164 @@
+name: Page Details
+run-name: Page details of ${{ github.event_name }}
+
+# Fills all parts of the pages of a run, to compare the pages.
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: Some text
+        default: hello
+      count:
+        description: A number
+        type: number
+        default: 3
+      size:
+        description: One of three sizes
+        type: choice
+        options: [small, medium, large]
+        required: true
+      confirm:
+        description: Yes or no
+        type: boolean
+        default: true
+      target:
+        description: An environment
+        type: environment
+  push:
+    branches: [main]
+    paths: [.github/workflows/page-details.yml]
+
+jobs:
+  files:
+    name: Files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create files
+        run: |
+          mkdir -p out/folder
+          echo "one" > out/one.txt
+          echo "two" > out/folder/two.txt
+          head -c 3000000 /dev/zero > large.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: two-files
+          path: out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: large
+          path: large.bin
+          retention-days: 1
+      - uses: actions/cache/save@v4
+        with:
+          path: out
+          key: page-${{ github.run_id }}
+
+  summary:
+    name: Summary
+    runs-on: ubuntu-latest
+    steps:
+      - name: Write the summary
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          # First title
+          Text with **bold**, _italic_, ~~struck~~, `code`, "straight quotes" and an [address](https://example.com/).
+
+          | Name | Number | Center |
+          |:-----|-------:|:------:|
+          | one  |      1 |   a    |
+          | two  |     20 |   b    |
+
+          - [x] done
+          - [ ] open
+
+          1. first
+          2. second
+             - inside
+
+          > A quote
+
+          > [!NOTE]
+          > A note
+
+          > [!WARNING]
+          > A warning
+
+          ```rust
+          fn main() {}
+          ```
+
+          ```mermaid
+          graph LR; A-->B
+          ```
+
+          Math: $a^2 + b^2$
+
+          <details><summary>More</summary>
+
+          Hidden text
+
+          </details>
+
+          Footnote[^1], :tada:, https://example.com/plain, #1
+
+          [^1]: The note.
+          EOF
+      - name: Add to it
+        run: echo "Second step" >> "$GITHUB_STEP_SUMMARY"
+
+  second-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Summary of another job" >> "$GITHUB_STEP_SUMMARY"
+
+  annotations:
+    name: Annotations
+    runs-on: ubuntu-latest
+    steps:
+      - name: All kinds
+        run: |
+          echo "::notice::a notice"
+          echo "::warning title=A title::a warning with a title"
+          echo "::warning file=README.md,line=1::a warning for a line"
+          echo "::warning file=README.md,line=1,endLine=2,col=3,endColumn=5,title=Position::a warning for some columns"
+          echo "::error file=does/not/exist.txt,line=7::an error for a missing file"
+          echo "::error::first line%0Asecond line%0Athird line with https://example.com/"
+          echo "::warning::$(printf 'long %.0s' $(seq 1 120))"
+
+  matrix:
+    name: Test on ${{ matrix.system }} with ${{ matrix.version }}
+    strategy:
+      matrix:
+        system: [linux, macos, windows]
+        version: [1, 2, 3]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "${{ matrix.system }} ${{ matrix.version }}"
+
+  allowed-failure:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - run: exit 1
+
+  called:
+    needs: [files, summary]
+    uses: ./.github/workflows/log-called.yml
+    with:
+      text: from the page
+
+  deploy:
+    name: Deploy
+    needs: [called, matrix]
+    runs-on: ubuntu-latest
+    environment:
+      name: page-test
+      url: https://example.com/deployed
+    steps:
+      - run: echo "deployed"
+
+  not-needed:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "never"
