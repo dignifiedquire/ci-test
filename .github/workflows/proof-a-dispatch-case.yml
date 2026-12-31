@@ -1,0 +1,14 @@
+name: "Proof: types dispatch-case"
+
+on:
+  repository_dispatch:
+    types: ['Proof-One']
+
+permissions: {}
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "ran"

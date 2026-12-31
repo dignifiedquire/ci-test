@@ -1,0 +1,14 @@
+name: "Proof: types issues-case"
+
+on:
+  issues:
+    types: ['Opened']
+
+permissions: {}
+
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "ran"
