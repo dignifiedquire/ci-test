@@ -1,6 +1,6 @@
 name: Log Outcomes
 
-# Each job ends in another way, to compare the files and the pages.
+# Each job ends in another way, to compare the files and the pages of both systems.
 on:
   workflow_dispatch:
   push:

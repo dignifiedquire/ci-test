@@ -1,6 +1,6 @@
 name: Log Details
 
-# Each step shows one part of the log, to compare the files and the pages.
+# Each step shows one part of the log, to compare the files and the pages of both systems.
 on:
   workflow_dispatch:
   push:
