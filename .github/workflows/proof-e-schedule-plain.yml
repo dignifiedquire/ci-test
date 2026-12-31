@@ -1,0 +1,20 @@
+name: "Proof: plain schedule"
+
+on:
+  schedule:
+    - cron: '3/20 * * * *'
+    - cron: '*/20 * * * *'
+
+permissions: {}
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print the event
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          echo "schedule: $SCHEDULE"
+          cat "$GITHUB_EVENT_PATH"
