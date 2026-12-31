@@ -1,0 +1,39 @@
+name: "Proof: pull request"
+run-name: "Proof: ${{ github.event_name }} ${{ github.event.action }} ${{ github.event.label.name }}"
+
+on:
+  pull_request:
+    types: [opened, synchronize, labeled, closed]
+    branches: [proof-e-base]
+  pull_request_review:
+    types: [submitted]
+  pull_request_review_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Print the event
+        env:
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          MERGED: ${{ github.event.pull_request.merged }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "event: $GITHUB_EVENT_NAME"
+          echo "action: $ACTION"
+          echo "label: $LABEL"
+          echo "event is empty: ${{ toJSON(github.event) == '{}' }}"
+          echo "number: $NUMBER"
+          echo "merged: $MERGED"
+          echo "ref: $GITHUB_REF"
+          echo "commit: $GITHUB_SHA"
+          echo "head in the event: $HEAD"
+          echo "message of the tested commit: $(git log -1 --format=%s)"
