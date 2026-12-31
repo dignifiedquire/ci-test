@@ -1,0 +1,23 @@
+name: "Proof: checks"
+run-name: "Proof: ${{ github.event_name }} of ${{ github.event.check_run.app.slug || github.event.check_suite.app.slug }}"
+
+on:
+  check_run:
+    types: [completed]
+  check_suite:
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  print:
+    if: github.event.check_run.name == 'proof-e-source' || github.event.check_suite.head_branch == 'proof-e-runs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print the event
+        env:
+          APP: ${{ github.event.check_run.app.slug || github.event.check_suite.app.slug }}
+        run: |
+          echo "event: $GITHUB_EVENT_NAME"
+          echo "app: $APP"

@@ -1,0 +1,41 @@
+name: "Proof: dispatch"
+run-name: "Proof: dispatch ${{ inputs.label }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: Starts with "proof-"
+      level:
+        description: Required, although it has a default
+        required: true
+        default: from the default
+      size:
+        description: Choice without a default
+        type: choice
+        options: [small, large]
+      count:
+        description: Input with a name in lower case
+      text:
+        description: Long text
+
+permissions: {}
+
+jobs:
+  print:
+    if: startsWith(inputs.label, 'proof-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print the inputs
+        env:
+          LABEL: ${{ inputs.label }}
+          LEVEL: ${{ inputs.level }}
+          SIZE: ${{ inputs.size }}
+          COUNT: ${{ inputs.count }}
+        run: |
+          echo "label: [$LABEL]"
+          echo "level: [$LEVEL]"
+          echo "size: [$SIZE]"
+          echo "count: [$COUNT]"
+          echo "actor: $GITHUB_ACTOR"
