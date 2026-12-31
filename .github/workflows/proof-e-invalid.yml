@@ -1,0 +1,12 @@
+name: "Proof: invalid file"
+
+on:
+  push:
+    branches: [proof-e-never]
+
+jobs:
+  invalid:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "never"
+        unknown-key: true
