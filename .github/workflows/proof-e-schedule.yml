@@ -1,0 +1,23 @@
+name: "Proof: schedule"
+
+on:
+  schedule:
+    - cron: '7-59/15 * * 1,12 SUN-SAT'
+
+permissions: {}
+
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print the event
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          REPOSITORY: ${{ github.event.repository.full_name }}
+        run: |
+          echo "schedule: $SCHEDULE"
+          echo "schedule is the text of the file: ${{ github.event.schedule == '7-59/15 * * 1,12 SUN-SAT' }}"
+          echo "repository: $REPOSITORY"
+          echo "actor: $GITHUB_ACTOR"
+          cat "$GITHUB_EVENT_PATH"
