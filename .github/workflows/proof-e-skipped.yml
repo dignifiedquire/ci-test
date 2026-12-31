@@ -1,0 +1,15 @@
+name: "Proof: source skipped"
+
+on:
+  push:
+    branches: [proof-e-runs]
+
+permissions: {}
+
+jobs:
+  source:
+    if: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "source"

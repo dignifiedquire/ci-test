@@ -1,0 +1,15 @@
+name: "Proof: source build one"
+
+on:
+  push:
+    branches: [proof-e-runs]
+
+permissions: {}
+
+jobs:
+  source:
+    name: proof-e-source
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "source"
