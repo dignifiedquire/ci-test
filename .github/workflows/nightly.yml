@@ -1,0 +1,20 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions: {}
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Print the schedule
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          echo "schedule: $SCHEDULE"
+          echo "event: $GITHUB_EVENT_NAME"
+          date -u
